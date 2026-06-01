@@ -1,0 +1,16 @@
+{
+  "short_name": "GATE DA Booster",
+  "name": "GATE DA Interactive Rank-Booster Platform",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#09090f",
+  "theme_color": "#6366f1",
+  "display": "standalone",
+  "orientation": "portrait-primary"
+}

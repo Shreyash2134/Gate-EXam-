@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#6366f1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GATE DA Rank-Booster & Interactive 3D Visualization Platform</title>
+    <meta name="description" content="Prepare for GATE Data Science & AI (DA) with a premium learning platform. Features an interactive AST-based python code tracer, 3D gradient descent visualizer, and custom MSQ trap telemetry metrics to boost you to a double-digit rank." />
+  </head>
+  <body class="bg-darkBg overflow-hidden">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js')
+            .then(reg => console.log('ServiceWorker registered', reg))
+            .catch(err => console.log('ServiceWorker registration failed', err));
+        });
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,26 @@
+# Node
+frontend/node_modules/
+frontend/dist/
+frontend/.cache/
+
+# Python
+**/__pycache__/
+**/*.pyc
+**/.pytest_cache/
+backend/venv/
+backend/env/
+
+# Database
+backend/gate_da.db
+gate_da.db
+*.db
+
+# Temp / Community Repo
+dsai-gate-temp/
+
+# IDE / System
+.antigravity/
+.vscode/
+.idea/
+.DS_Store
+*.log
