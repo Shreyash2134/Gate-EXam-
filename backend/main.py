@@ -681,3 +681,17 @@ def get_user_analytics(user_id: int = 1, db: Session = Depends(get_db)):
         "scratchpad_chaos_score": round(scratchpad_chaos_score, 2),
         "topic_breakdown": topic_breakdown
     }
+
+
+@app.delete('/api/analytics/reset')
+def reset_analytics(user_id: int = 1, db: Session = Depends(get_db)):
+    try:
+        db.query(MockTestAnswer).delete()
+        db.query(MockTestSession).delete()
+        db.query(UserTelemetryLog).filter(UserTelemetryLog.user_id == user_id).delete()
+        db.query(RankBoosterMetric).filter(RankBoosterMetric.user_id == user_id).delete()
+        db.commit()
+        return {'status': 'success', 'message': 'Analytics reset successfully'}
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=str(e))

@@ -363,64 +363,72 @@ export const MockTestPanel: React.FC = () => {
     <div className="w-full h-full text-gray-300 flex flex-col">
       {/* 1. SETUP PAGE */}
       {gameState === 'setup' && (
-        <div className="flex-1 max-w-4xl mx-auto w-full py-10 px-6 flex flex-col justify-center">
-          <div className="bg-darkBg/60 border border-borderDark/80 rounded-3xl p-8 shadow-2xl backdrop-blur-md relative overflow-hidden">
-            {/* Glow background decoration */}
-            <div className="absolute -top-24 -left-24 w-48 h-48 bg-brandPrimary/10 rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute -bottom-24 -right-24 w-48 h-48 bg-brandAccent/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="flex-1 max-w-4xl mx-auto w-full py-12 px-6 flex flex-col justify-center animate-fadeIn">
+          <div className="glass-panel-elevated rounded-[2rem] p-10 relative overflow-hidden group">
+            {/* Animated Glow decorations */}
+            <div className="absolute -top-32 -left-32 w-64 h-64 bg-brandPrimary/20 rounded-full blur-[80px] pointer-events-none group-hover:bg-brandPrimary/30 transition-all duration-700" />
+            <div className="absolute -bottom-32 -right-32 w-64 h-64 bg-brandAccent/20 rounded-full blur-[80px] pointer-events-none group-hover:bg-brandAccent/30 transition-all duration-700" />
+            <div className="absolute inset-0 border-[1px] border-white/5 rounded-[2rem] pointer-events-none" />
 
-            <div className="relative z-10 flex flex-col md:flex-row items-center gap-8">
+            <div className="relative z-10 flex flex-col md:flex-row items-center gap-12">
               {/* Left Column: Graphics / Icon */}
-              <div className="md:w-1/3 flex flex-col items-center text-center">
-                <div className="w-20 h-20 rounded-2xl bg-gradient-to-tr from-brandPrimary to-brandAccent flex items-center justify-center shadow-lg shadow-brandPrimary/20 mb-4 animate-pulse">
-                  <Clipboard size={40} className="text-white" />
+              <div className="md:w-[40%] flex flex-col items-center text-center">
+                <div className="relative">
+                  <div className="absolute inset-0 bg-gradient-to-tr from-brandPrimary to-brandAccent blur-xl opacity-40 animate-pulseGlow rounded-full" />
+                  <div className="relative w-28 h-28 rounded-3xl bg-gradient-to-tr from-brandPrimary to-brandAccent flex items-center justify-center shadow-2xl mb-6 border border-white/10">
+                    <Clipboard size={48} className="text-white drop-shadow-md" />
+                  </div>
                 </div>
-                <h2 className="text-xl font-black text-gray-200 tracking-wide">GATE MOCK SIMULATION</h2>
-                <p className="text-gray-400 text-xs mt-1.5 leading-relaxed">
-                  Practice under real time constraints with official GATE-style grading rules.
+                <h2 className="text-2xl font-black text-white tracking-tight mb-2">GATE MOCK SIMULATION</h2>
+                <p className="text-gray-400 text-sm leading-relaxed">
+                  Practice under real time constraints with official GATE-style grading rules. Experience the exact exam environment.
                 </p>
               </div>
 
               {/* Right Column: Config */}
-              <div className="flex-1 w-full space-y-6">
+              <div className="flex-1 w-full space-y-8">
                 <div>
-                  <h3 className="text-sm font-bold text-gray-300 uppercase tracking-wider mb-3">SELECT TEST LENGTH</h3>
-                  <div className="grid grid-cols-3 gap-3">
+                  <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+                    <span className="w-4 h-[2px] bg-brandPrimary rounded-full"></span>
+                    Select Test Length
+                  </h3>
+                  <div className="grid grid-cols-3 gap-4">
                     {[15, 30, 44].map((num) => (
                       <button
                         key={num}
                         onClick={() => setNumQuestions(num)}
-                        className={`py-3.5 px-4 rounded-xl border text-sm font-black transition-all flex flex-col items-center ${
+                        className={`relative py-4 px-2 rounded-2xl border transition-all duration-300 flex flex-col items-center overflow-hidden ${
                           numQuestions === num
-                            ? 'bg-gradient-to-r from-brandPrimary to-brandAccent border-transparent text-white shadow-md shadow-brandPrimary/10'
-                            : 'bg-darkBg/30 border-borderDark hover:border-gray-500 text-gray-400'
+                            ? 'bg-brandPrimary/10 border-brandPrimary shadow-[0_0_20px_rgba(139,92,246,0.15)] text-white transform scale-[1.02]'
+                            : 'bg-surfaceBg/40 border-white/5 hover:border-white/10 hover:bg-white/5 text-gray-400 hover:text-gray-200'
                         }`}
                       >
-                        <span className="text-lg">{num} Questions</span>
-                        <span className="text-[10px] opacity-70 font-medium mt-0.5">
-                          {num === 15 ? 'Quick Practice' : num === 30 ? 'Medium Mock' : 'Full Question Bank'}
-                        </span>
+                        {numQuestions === num && (
+                          <div className="absolute inset-0 bg-gradient-to-r from-brandPrimary/20 to-transparent shimmer opacity-50" />
+                        )}
+                        <span className="text-2xl font-black relative z-10">{num}</span>
+                        <span className="text-[10px] uppercase font-bold tracking-wider mt-1 relative z-10">Questions</span>
                       </button>
                     ))}
                   </div>
                 </div>
 
-                <div className="space-y-3 bg-darkBg/30 border border-borderDark/40 rounded-2xl p-5">
-                  <h4 className="text-xs font-bold text-gray-300 flex items-center gap-1.5">
-                    <AlertTriangle size={14} className="text-brandAccent" /> OFFICIAL GATE DA MARKING RULES
+                <div className="space-y-4 bg-surfaceBg/50 border border-white/5 rounded-2xl p-6 backdrop-blur-sm">
+                  <h4 className="text-xs font-bold text-white flex items-center gap-2 uppercase tracking-wider">
+                    <AlertTriangle size={16} className="text-brandAmber" /> Official GATE DA Marking Rules
                   </h4>
-                  <ul className="text-[11px] text-gray-400 space-y-2 leading-relaxed">
-                    <li className="flex items-start gap-1">
-                      <span className="text-brandPrimary mr-1">•</span>
-                      <span><strong>Multiple Choice Questions (MCQ):</strong> 1 or 2 marks. If incorrect, negative marking applies: <strong>-1/3 mark</strong> for 1-mark Qs, and <strong>-2/3 mark</strong> for 2-mark Qs.</span>
+                  <ul className="text-xs text-gray-400 space-y-3 leading-relaxed">
+                    <li className="flex items-start gap-2">
+                      <span className="text-brandViolet font-black">•</span>
+                      <span><strong>MCQ:</strong> 1 or 2 marks. Negative marking applies: <strong className="text-brandRed">-1/3 mark</strong> (1-mark Qs) and <strong className="text-brandRed">-2/3 mark</strong> (2-mark Qs).</span>
                     </li>
-                    <li className="flex items-start gap-1">
-                      <span className="text-brandAccent mr-1">•</span>
-                      <span><strong>Multiple Select Questions (MSQ):</strong> 2 marks. No partial markings. Must select ALL correct options and NO wrong options. <strong>No negative marks</strong> for incorrect answers.</span>
+                    <li className="flex items-start gap-2">
+                      <span className="text-brandCyan font-black">•</span>
+                      <span><strong>MSQ:</strong> 2 marks. Must select ALL correct options. <strong className="text-brandGreen">No negative marks</strong>.</span>
                     </li>
-                    <li className="flex items-start gap-1">
-                      <span className="text-brandGreen mr-1">•</span>
-                      <span><strong>Numerical Answer Type (NAT):</strong> 1 or 2 marks. Provide a numeric value. Correct answers must fall within the specified mathematical bounds. <strong>No negative marks</strong>.</span>
+                    <li className="flex items-start gap-2">
+                      <span className="text-brandAmber font-black">•</span>
+                      <span><strong>NAT:</strong> 1 or 2 marks. Provide a numeric value. <strong className="text-brandGreen">No negative marks</strong>.</span>
                     </li>
                   </ul>
                 </div>
@@ -428,17 +436,20 @@ export const MockTestPanel: React.FC = () => {
                 <button
                   onClick={startMockTest}
                   disabled={loading}
-                  className="w-full bg-gradient-to-r from-brandPrimary to-brandAccent hover:opacity-90 active:scale-[0.98] text-white font-black text-sm rounded-xl py-4 flex items-center justify-center gap-2 shadow-lg shadow-brandPrimary/20 transition-all"
+                  className="relative w-full overflow-hidden group bg-gradient-to-r from-brandPrimary to-brandAccent hover:opacity-90 active:scale-[0.98] text-white font-black text-sm rounded-2xl py-4 flex items-center justify-center gap-2 shadow-lg shadow-brandPrimary/25 transition-all duration-300 border border-white/10"
                 >
-                  {loading ? (
-                    <>
-                      <RefreshCw className="animate-spin" size={16} /> Creating Session...
-                    </>
-                  ) : (
-                    <>
-                      <Play size={16} /> START FULL TEST SIMULATION
-                    </>
-                  )}
+                  <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out" />
+                  <span className="relative z-10 flex items-center gap-2">
+                    {loading ? (
+                      <>
+                        <RefreshCw className="animate-spin" size={18} /> INITIALIZING EXAM ENGINE...
+                      </>
+                    ) : (
+                      <>
+                        <Play size={18} fill="currentColor" /> START FULL TEST SIMULATION
+                      </>
+                    )}
+                  </span>
                 </button>
               </div>
             </div>

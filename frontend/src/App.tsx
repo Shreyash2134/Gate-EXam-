@@ -12,7 +12,7 @@ import { FormulaSheet } from './components/FormulaSheet';
 import { BayesVisualizer } from './components/BayesVisualizer';
 import { LinearAlgebraVisualizer } from './components/LinearAlgebraVisualizer';
 import { SyllabusResources } from './components/SyllabusResources';
-
+import PreparationTracker from './components/PreparationTracker';
 // Lazy loaded heavy visual components
 const MathPlotter = lazy(() => import('./components/MathPlotter').then(m => ({ default: m.MathPlotter })));
 const AlgorithmicTrees = lazy(() => import('./components/AlgorithmicTrees').then(m => ({ default: m.AlgorithmicTrees })));
@@ -62,7 +62,7 @@ export default function App() {
   const [activeQuestion, setActiveQuestion] = useState<QuestionData | null>(null);
   
   // Navigation tabs
-  const [activeTab, setActiveTab] = useState<'practice' | 'sandboxes' | 'analytics' | 'mocktest' | 'resources'>('practice');
+  const [activeTab, setActiveTab] = useState<'practice' | 'sandboxes' | 'analytics' | 'mocktest' | 'resources' | 'tracker'>('practice');
   const [sandboxTab, setSandboxTab] = useState<'code' | 'optimization' | 'trees' | 'probability' | 'linear_algebra'>('code');
   const [solutionTab, setSolutionTab] = useState<'standard' | 'alternative' | 'hacker'>('standard');
   
@@ -326,7 +326,11 @@ export default function App() {
   };
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-darkBg text-gray-200">
+    <div className="flex h-screen w-screen overflow-hidden bg-darkBg text-gray-200 relative">
+      {/* Animated Background Orbs */}
+      <div className="bg-orb bg-orb-1" />
+      <div className="bg-orb bg-orb-2" />
+      <div className="bg-orb bg-orb-3" />
       {/* Profile Modal */}
       <ProfileSetup 
         onProfileSaved={handleProfileSaved} 
@@ -336,44 +340,35 @@ export default function App() {
 
       {/* Keyboard Shortcuts Overlay Modal */}
       {showShortcutsModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-darkBg/90 border border-borderDark/80 rounded-3xl p-6 shadow-2xl max-w-sm w-full relative">
-            <h3 className="text-sm font-bold text-gray-200 flex items-center gap-2 mb-4 uppercase tracking-wider">
-              <Keyboard size={16} className="text-brandPrimary" /> Keyboard Shortcuts
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-4 animate-fade-in">
+          <div className="glass-panel-elevated border border-borderMid rounded-3xl p-7 shadow-2xl max-w-sm w-full relative animate-scale-in">
+            {/* Glow top line */}
+            <div className="glow-line-h mb-5 absolute top-0 left-8 right-8 rounded-full" />
+            <h3 className="text-sm font-bold text-white flex items-center gap-2.5 mb-5 tracking-wide">
+              <span className="p-1.5 rounded-lg bg-brandPrimary/20 border border-brandPrimary/30">
+                <Keyboard size={14} className="text-brandPrimary" />
+              </span>
+              Keyboard Shortcuts
             </h3>
-            <ul className="text-xs text-gray-400 space-y-3">
-              <li className="flex justify-between items-center pb-2 border-b border-borderDark/30">
-                <span>Navigate Previous Question</span>
-                <kbd className="px-1.5 py-0.5 rounded bg-darkBg border border-borderDark text-gray-300 font-bold">←</kbd>
-              </li>
-              <li className="flex justify-between items-center pb-2 border-b border-borderDark/30">
-                <span>Navigate Next Question</span>
-                <kbd className="px-1.5 py-0.5 rounded bg-darkBg border border-borderDark text-gray-300 font-bold">→</kbd>
-              </li>
-              <li className="flex justify-between items-center pb-2 border-b border-borderDark/30">
-                <span>Submit Answer</span>
-                <kbd className="px-1.5 py-0.5 rounded bg-darkBg border border-borderDark text-gray-300 font-bold">S</kbd>
-              </li>
-              <li className="flex justify-between items-center pb-2 border-b border-borderDark/30">
-                <span>Toggle Formula Sheet</span>
-                <kbd className="px-1.5 py-0.5 rounded bg-darkBg border border-borderDark text-gray-300 font-bold">F</kbd>
-              </li>
-              <li className="flex justify-between items-center pb-2 border-b border-borderDark/30">
-                <span>Go to Mock Test</span>
-                <kbd className="px-1.5 py-0.5 rounded bg-darkBg border border-borderDark text-gray-300 font-bold">M</kbd>
-              </li>
-              <li className="flex justify-between items-center pb-2 border-b border-borderDark/30">
-                <span>Go to Syllabus Resources</span>
-                <kbd className="px-1.5 py-0.5 rounded bg-darkBg border border-borderDark text-gray-300 font-bold">R</kbd>
-              </li>
-              <li className="flex justify-between items-center">
-                <span>Show/Hide Shortcuts Help</span>
-                <kbd className="px-1.5 py-0.5 rounded bg-darkBg border border-borderDark text-gray-300 font-bold">?</kbd>
-              </li>
+            <ul className="text-xs text-textSecondary space-y-2.5">
+              {[
+                { label: 'Previous Question', key: '←' },
+                { label: 'Next Question', key: '→' },
+                { label: 'Submit Answer', key: 'S' },
+                { label: 'Toggle Formula Sheet', key: 'F' },
+                { label: 'Go to Mock Test', key: 'M' },
+                { label: 'Syllabus Resources', key: 'R' },
+                { label: 'Show/Hide Shortcuts', key: '?' },
+              ].map(({ label, key }) => (
+                <li key={key} className="flex justify-between items-center py-2 border-b border-borderDark/40 last:border-0">
+                  <span className="text-textSecondary">{label}</span>
+                  <kbd className="px-2.5 py-1 rounded-lg bg-surfaceBg border border-borderMid text-white font-bold font-mono text-[11px] shadow-sm">{key}</kbd>
+                </li>
+              ))}
             </ul>
             <button
               onClick={() => setShowShortcutsModal(false)}
-              className="mt-5 w-full bg-darkBg/60 border border-borderDark rounded-xl py-2 text-xs font-bold hover:border-gray-500 text-gray-300 transition-all"
+              className="mt-5 w-full btn-ghost rounded-xl py-2.5 text-xs font-bold transition-all"
             >
               Close
             </button>
@@ -385,64 +380,78 @@ export default function App() {
       <FormulaSheet isOpen={formulaSheetOpen} onClose={() => setFormulaSheetOpen(false)} />
 
       {/* 1. SIDEBAR: SYLLABUS TAXONOMY TREE */}
-      <aside className="w-72 bg-[#09090f] border-r border-borderDark flex flex-col h-full flex-shrink-0 select-none">
+      <aside className="w-72 bg-[#060610]/95 border-r border-borderDark/80 flex flex-col h-full flex-shrink-0 select-none relative z-10 backdrop-blur-sm">
         
         {/* Logo / Header */}
-        <div className="p-5 border-b border-borderDark flex items-center gap-3">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-brandPrimary to-brandAccent flex items-center justify-center shadow-glow">
-            <Zap className="text-white fill-white/10" size={16} />
+        <div className="p-5 border-b border-borderDark/60 flex items-center gap-3.5">
+          <div className="relative">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-brandPrimary via-brandViolet to-brandAccent flex items-center justify-center shadow-glow animate-pulse-glow">
+              <Zap className="text-white" size={17} fill="rgba(255,255,255,0.3)" />
+            </div>
+            <div className="absolute -inset-0.5 rounded-xl bg-gradient-to-tr from-brandPrimary to-brandAccent opacity-30 blur-sm -z-10" />
           </div>
           <div>
-            <h1 className="font-bold text-sm tracking-tight text-white">GATE DA Rank-Booster</h1>
-            <span className="text-[10px] text-brandAccent font-semibold tracking-wider uppercase">AIR &lt; 100 Edition</span>
+            <h1 className="font-black text-sm tracking-tight text-white leading-tight">GATE DA Platform</h1>
+            <span className="text-[9px] bg-gradient-to-r from-brandPrimary to-brandAccent bg-clip-text text-transparent font-black tracking-[0.2em] uppercase">AIR &lt; 100 Edition</span>
           </div>
         </div>
 
         {/* Sidebar Profile Card */}
         {profile && (
-          <div className="mx-4 my-3 p-3 rounded-2xl bg-darkBg/40 border border-borderDark/60 flex items-center justify-between group relative overflow-hidden transition-all duration-300 hover:border-brandPrimary/40">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-brandPrimary to-brandAccent flex items-center justify-center text-[10px] font-black text-white shadow-glow">
-                {getInitials(profile.name)}
+          <div className="mx-3 my-3 p-3.5 rounded-2xl border border-borderDark/60 flex items-center justify-between group relative overflow-hidden transition-all duration-300 hover:border-brandPrimary/30 bg-gradient-to-br from-surfaceBg to-panelBg">
+            {/* Subtle gradient shimmer */}
+            <div className="absolute inset-0 bg-gradient-to-r from-brandPrimary/0 via-brandPrimary/5 to-brandViolet/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <div className="flex items-center gap-2.5 relative">
+              <div className="relative">
+                <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-brandPrimary to-brandAccent flex items-center justify-center text-[11px] font-black text-white shadow-glow">
+                  {getInitials(profile.name)}
+                </div>
+                <div className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-brandGreen border-2 border-panelBg" />
               </div>
               <div className="overflow-hidden">
-                <div className="font-black text-xs text-gray-200 truncate max-w-[110px]" title={profile.name}>{profile.name}</div>
-                <div className="text-[8px] text-gray-500 font-black tracking-widest uppercase">TARGET AIR {profile.target_rank}</div>
+                <div className="font-bold text-xs text-white truncate max-w-[100px]" title={profile.name}>{profile.name}</div>
+                <div className="text-[9px] text-textMuted font-semibold tracking-widest uppercase">Target AIR {profile.target_rank}</div>
               </div>
             </div>
             
-            <div className="text-right shrink-0">
-              <div className="text-xs font-black text-brandAccent">
+            <div className="text-right shrink-0 relative">
+              <div className="text-sm font-black text-transparent bg-gradient-to-b from-brandCyan to-brandPrimary bg-clip-text">
                 {daysToGate >= 0 ? daysToGate : 0}
               </div>
-              <div className="text-[7px] text-gray-600 font-black uppercase tracking-widest">DAYS LEFT</div>
+              <div className="text-[8px] text-textMuted font-bold uppercase tracking-widest">DAYS LEFT</div>
             </div>
 
             {/* Quick Edit Overlay */}
             <button 
               onClick={() => setProfileModalOpen(true)}
-              className="absolute inset-0 w-full h-full bg-darkBg/80 opacity-0 group-hover:opacity-100 transition-all duration-200 flex items-center justify-center text-[9px] font-black text-brandPrimary uppercase tracking-widest border border-brandPrimary/30 rounded-2xl"
+              className="absolute inset-0 w-full h-full bg-panelBg/90 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-all duration-200 flex items-center justify-center text-[10px] font-bold text-brandPrimary uppercase tracking-widest rounded-2xl border border-brandPrimary/20"
             >
-              Edit Settings
+              ✏️ Edit Profile
             </button>
           </div>
         )}
 
         {/* Syllabus Hierarchy list */}
-        <div className="flex-grow overflow-auto p-4 flex flex-col gap-4">
-          <div className="text-[10px] uppercase font-bold text-gray-500 tracking-wider">GATE Syllabus Taxonomy</div>
+        <div className="flex-grow overflow-auto p-3 flex flex-col gap-3 custom-scrollbar">
+          <div className="flex items-center gap-2 px-2 py-1">
+            <div className="h-px flex-1 bg-gradient-to-r from-brandPrimary/30 to-transparent" />
+            <div className="text-[9px] uppercase font-bold text-textMuted tracking-[0.15em]">Syllabus</div>
+            <div className="h-px flex-1 bg-gradient-to-l from-brandPrimary/30 to-transparent" />
+          </div>
           
-          <nav className="flex flex-col gap-3">
+          <nav className="flex flex-col gap-2">
             {topics.map(subject => (
-              <div key={subject.id} className="flex flex-col gap-1">
+              <div key={subject.id} className="flex flex-col gap-0.5">
                 {/* Subject Label */}
-                <div className="flex items-center gap-1.5 px-2 py-1 text-xs font-semibold text-gray-400">
-                  <BookOpen size={13} className="text-brandPrimary" />
-                  <span>{subject.name}</span>
+                <div className="flex items-center gap-2 px-2.5 py-2 rounded-lg">
+                  <div className="w-4 h-4 rounded-md bg-brandPrimary/15 flex items-center justify-center">
+                    <BookOpen size={10} className="text-brandPrimary" />
+                  </div>
+                  <span className="text-[10px] font-bold text-textMuted uppercase tracking-wider">{subject.name}</span>
                 </div>
                 
                 {/* Child Subtopics */}
-                <div className="pl-3.5 border-l border-borderDark flex flex-col gap-0.5">
+                <div className="flex flex-col gap-0.5 pl-2">
                   {subject.children.map(sub => {
                     const isSelected = selectedTopicId === sub.id;
                     return (
@@ -454,14 +463,18 @@ export default function App() {
                             setActiveTab('practice');
                           }
                         }}
-                        className={`flex items-center justify-between text-left px-2.5 py-1.5 rounded-lg text-xs transition-all ${
+                        className={`topic-item flex items-center justify-between text-left px-3 py-2 rounded-lg text-xs transition-all duration-200 ${
                           isSelected 
-                            ? 'bg-brandPrimary/15 text-brandPrimary border border-brandPrimary/30 font-semibold' 
-                            : 'text-gray-400 hover:text-gray-200 hover:bg-[#12121e]'
+                            ? 'active bg-gradient-to-r from-brandPrimary/20 to-brandViolet/10 text-white border border-brandPrimary/30 font-semibold shadow-sm' 
+                            : 'text-textSecondary hover:text-textPrimary hover:bg-surfaceBg/80'
                         }`}
                       >
                         <span className="truncate pr-1">{sub.name}</span>
-                        <ChevronRight size={11} className={`flex-shrink-0 transition-transform ${isSelected ? 'rotate-90' : ''}`} />
+                        {isSelected ? (
+                          <div className="w-1.5 h-1.5 rounded-full bg-brandPrimary flex-shrink-0 shadow-glow-sm" />
+                        ) : (
+                          <ChevronRight size={10} className="flex-shrink-0 opacity-40" />
+                        )}
                       </button>
                     );
                   })}
@@ -472,187 +485,176 @@ export default function App() {
         </div>
 
         {/* Global tab navigator */}
-        <div className="p-4 border-t border-borderDark flex flex-col gap-1.5">
-          <button
-            onClick={() => setActiveTab('practice')}
-            className={`w-full py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center gap-2 border ${
-              activeTab === 'practice' 
-                ? 'bg-brandPrimary border-brandPrimary text-white shadow-glow' 
-                : 'bg-panelBg/45 border-borderDark text-gray-400 hover:text-white hover:border-borderDark/80'
-            }`}
-          >
-            <BookOpen size={14} />
-            Question Practice
-          </button>
-          
-          <button
-            onClick={() => setActiveTab('mocktest')}
-            className={`w-full py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center gap-2 border ${
-              activeTab === 'mocktest' 
-                ? 'bg-brandPrimary border-brandPrimary text-white shadow-glow' 
-                : 'bg-panelBg/45 border-borderDark text-gray-400 hover:text-white hover:border-borderDark/80'
-            }`}
-          >
-            <FileText size={14} />
-            Full Mock Exam
-          </button>
-          
-          <button
-            onClick={() => setActiveTab('sandboxes')}
-            className={`w-full py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center gap-2 border ${
-              activeTab === 'sandboxes' 
-                ? 'bg-brandPrimary border-brandPrimary text-white shadow-glow' 
-                : 'bg-panelBg/45 border-borderDark text-gray-400 hover:text-white hover:border-borderDark/80'
-            }`}
-          >
-            <Cpu size={14} />
-            Visualization Sandboxes
-          </button>
-          
-          <button
-            onClick={() => setActiveTab('analytics')}
-            className={`w-full py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center gap-2 border ${
-              activeTab === 'analytics' 
-                ? 'bg-brandPrimary border-brandPrimary text-white shadow-glow' 
-                : 'bg-panelBg/45 border-borderDark text-gray-400 hover:text-white hover:border-borderDark/80'
-            }`}
-          >
-            <Award size={14} />
-            AIR &lt; 100 Analytics
-          </button>
-          
-          <button
-            onClick={() => setActiveTab('resources')}
-            className={`w-full py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center gap-2 border ${
-              activeTab === 'resources' 
-                ? 'bg-brandPrimary border-brandPrimary text-white shadow-glow' 
-                : 'bg-panelBg/45 border-borderDark text-gray-400 hover:text-white hover:border-borderDark/80'
-            }`}
-          >
-            <Book size={14} />
-            Syllabus Resources
-          </button>
+        <div className="p-3 border-t border-borderDark/60">
+          <div className="flex items-center gap-2 mb-2.5 px-1">
+            <div className="h-px flex-1 bg-gradient-to-r from-borderMid to-transparent" />
+            <span className="text-[9px] text-textMuted uppercase tracking-[0.15em] font-bold">Navigation</span>
+            <div className="h-px flex-1 bg-gradient-to-l from-borderMid to-transparent" />
+          </div>
+          <div className="flex flex-col gap-1">
+            {([
+              { key: 'practice', icon: BookOpen, label: 'Question Practice' },
+              { key: 'mocktest', icon: FileText, label: 'Full Mock Exam' },
+              { key: 'sandboxes', icon: Cpu, label: 'Visualizations' },
+              { key: 'analytics', icon: Award, label: 'Performance Analytics' },
+              { key: 'resources', icon: Book, label: 'Syllabus Resources' },
+              { key: 'tracker', icon: Activity, label: 'Prep Tracker' },
+            ] as const).map(({ key, icon: Icon, label }) => (
+              <button
+                key={key}
+                onClick={() => setActiveTab(key)}
+                className={`nav-item w-full py-2.5 px-3.5 rounded-xl text-xs font-semibold transition-all duration-200 flex items-center gap-2.5 ${
+                  activeTab === key 
+                    ? 'active bg-gradient-to-r from-brandPrimary/20 to-brandViolet/10 text-white border border-brandPrimary/40 shadow-glow-sm' 
+                    : 'text-textSecondary hover:text-textPrimary hover:bg-surfaceBg/80 border border-transparent'
+                }`}
+              >
+                <div className={`p-1 rounded-lg transition-all ${activeTab === key ? 'bg-brandPrimary/30' : 'bg-white/5'}`}>
+                  <Icon size={12} />
+                </div>
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
       </aside>
 
       {/* 2. MAIN WORKSPACE AREA */}
-      <main className="flex-grow flex flex-col h-full overflow-hidden bg-darkBg">
+      <main className="flex-grow flex flex-col h-full overflow-hidden bg-darkBg relative z-10">
         
-        {/* Top Navbar */}
-        <header className="h-16 border-b border-borderDark px-6 flex items-center justify-between flex-shrink-0 bg-[#09090f]/35">
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-gray-500 font-mono">Workspace /</span>
-            <span className="text-xs text-white capitalize font-semibold tracking-wide">
-              {activeTab === 'practice' ? 'Question Practice Mode' : 
-               activeTab === 'mocktest' ? 'GATE Exam Simulation' :
-               activeTab === 'sandboxes' ? 'Interactive Sandboxes' : 
-               activeTab === 'resources' ? 'Syllabus Resources Hub' : 'Rank-Booster Telemetry Hub'}
-            </span>
-          </div>
-          
-          <div className="flex items-center gap-4">
+        {/* Top Navbar — Premium */}
+        <header className="h-14 border-b border-borderDark/60 px-6 flex items-center justify-between flex-shrink-0" style={{background: 'rgba(6,6,16,0.85)', backdropFilter: 'blur(20px)'}}>
+          {/* Breadcrumb */}
+          <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-1.5 text-xs">
+              <span className="text-textMuted font-mono">Workspace</span>
+              <ChevronRight size={12} className="text-textMuted" />
+              <span className="font-semibold text-white tracking-wide">
+                {activeTab === 'practice' ? 'Question Practice' : 
+                 activeTab === 'mocktest' ? 'GATE Exam Simulation' :
+                 activeTab === 'sandboxes' ? 'Interactive Sandboxes' : 
+                 activeTab === 'resources' ? 'Syllabus Resources' :
+                 activeTab === 'tracker' ? 'Preparation Tracker' :
+                 'Performance Analytics'}
+              </span>
+            </div>
             {activeTab === 'practice' && (
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#111122] border border-borderDark text-xs font-mono">
-                <Clock size={13} className="text-brandAccent" />
-                <span>Elapsed: {formatTimer(timerSeconds)}</span>
+              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brandPrimary/10 border border-brandPrimary/20 text-xs font-mono text-brandCyan">
+                <Clock size={11} />
+                <span>{formatTimer(timerSeconds)}</span>
               </div>
             )}
-            
+          </div>
+          
+          <div className="flex items-center gap-2">
             {/* Formula sheet button */}
             <button
               onClick={() => setFormulaSheetOpen(prev => !prev)}
-              className="px-3 py-1.5 border border-borderDark rounded-xl hover:border-brandPrimary/40 transition-all text-xs font-bold text-gray-400 hover:text-white flex items-center gap-1.5"
+              className="btn-ghost px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all"
             >
-              <FileText size={14} /> Formula Sheet <kbd className="text-[9px] bg-darkBg/60 px-1 border border-borderDark rounded">F</kbd>
+              <FileText size={13} />
+              Formulas
+              <kbd className="text-[9px] bg-panelBg px-1.5 py-0.5 border border-borderMid rounded-md font-mono">F</kbd>
             </button>
 
             {/* Shortcuts help button */}
             <button
               onClick={() => setShowShortcutsModal(true)}
-              className="p-2 border border-borderDark rounded-xl hover:border-brandPrimary/40 transition-all text-gray-400 hover:text-white"
+              className="btn-ghost p-2 rounded-xl transition-all"
               title="Keyboard Shortcuts"
             >
               <Keyboard size={14} />
             </button>
 
-            <div className="flex items-center gap-1.5 text-xs text-gray-400">
-              <span className="w-2 h-2 rounded-full bg-brandGreen animate-pulse" />
-              <span className="font-medium text-gray-300">Antigravity Runtime Safe</span>
+            {/* Status indicator */}
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brandGreen/10 border border-brandGreen/20 text-xs">
+              <span className="w-1.5 h-1.5 rounded-full bg-brandGreen animate-pulse" />
+              <span className="font-medium text-brandGreen">Live</span>
             </div>
           </div>
         </header>
 
         {/* Content Body */}
-        <section className="flex-grow overflow-auto p-6">
+        <section className="flex-grow overflow-auto p-5 custom-scrollbar">
           
           {/* TAB 1: QUESTION PRACTICE MODE */}
           {activeTab === 'practice' && (
-            <div className="flex flex-col gap-5 h-full">
+            <div className="flex flex-col gap-4 h-full animate-fade-in">
               
-              {/* Sleek Practice Filter Bar */}
-              <div className="glass-panel border border-borderDark/60 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4 bg-[#09090f]/30">
-                <div className="flex flex-wrap items-center gap-6 text-xs">
+              {/* Premium Practice Filter Bar */}
+              <div className="glass-panel-elevated border border-borderDark/60 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-4 text-xs">
                   {/* Format Filter */}
-                  <div className="flex items-center gap-2">
-                    <span className="text-gray-500 font-bold uppercase text-[9px] tracking-wider">Format:</span>
-                    <div className="flex bg-darkBg border border-borderDark/60 rounded-lg p-0.5 text-[10px]">
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-textMuted font-bold uppercase text-[9px] tracking-wider">Type</span>
+                    <div className="flex bg-darkBg/80 border border-borderDark rounded-lg p-0.5">
                       {['all', 'MCQ', 'MSQ', 'NAT'].map((fmt) => (
                         <button
                           key={fmt}
                           onClick={() => setFilterFormat(fmt)}
-                          className={`px-2 py-1 rounded transition-colors ${
-                            filterFormat === fmt ? 'bg-brandPrimary text-white font-bold' : 'text-gray-400 hover:text-white'
+                          className={`px-3 py-1.5 rounded-md text-[10px] font-bold transition-all duration-200 ${
+                            filterFormat === fmt 
+                              ? fmt === 'MCQ' ? 'bg-brandPrimary/80 text-white shadow-glow-sm'
+                                : fmt === 'MSQ' ? 'bg-brandCyan/70 text-white'
+                                : fmt === 'NAT' ? 'bg-brandAmber/70 text-white'
+                                : 'bg-brandPrimary text-white shadow-glow-sm'
+                              : 'text-textMuted hover:text-textPrimary'
                           }`}
                         >
-                          {fmt.toUpperCase()}
+                          {fmt === 'all' ? 'All' : fmt}
                         </button>
                       ))}
                     </div>
                   </div>
 
+                  <div className="w-px h-5 bg-borderDark" />
+
                   {/* Difficulty Filter */}
-                  <div className="flex items-center gap-2">
-                    <span className="text-gray-500 font-bold uppercase text-[9px] tracking-wider">Difficulty:</span>
-                    <div className="flex bg-darkBg border border-borderDark/60 rounded-lg p-0.5 text-[10px]">
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-textMuted font-bold uppercase text-[9px] tracking-wider">Level</span>
+                    <div className="flex bg-darkBg/80 border border-borderDark rounded-lg p-0.5">
                       {['all', 'easy', 'medium', 'hard'].map((diff) => (
                         <button
                           key={diff}
                           onClick={() => setFilterDifficulty(diff)}
-                          className={`px-2 py-1 rounded transition-colors ${
-                            filterDifficulty === diff ? 'bg-brandPrimary text-white font-bold' : 'text-gray-400 hover:text-white'
+                          className={`px-3 py-1.5 rounded-md text-[10px] font-bold transition-all duration-200 ${
+                            filterDifficulty === diff 
+                              ? diff === 'easy' ? 'bg-brandGreen/70 text-white'
+                                : diff === 'medium' ? 'bg-brandAmber/70 text-white'
+                                : diff === 'hard' ? 'bg-brandRed/70 text-white'
+                                : 'bg-brandPrimary text-white'
+                              : 'text-textMuted hover:text-textPrimary'
                           }`}
                         >
-                          {diff.toUpperCase()}
+                          {diff === 'all' ? 'All' : diff.charAt(0).toUpperCase() + diff.slice(1)}
                         </button>
                       ))}
                     </div>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-4 text-xs">
-                  {/* Bookmark Toggle Filter */}
-                  <label className="flex items-center gap-2 cursor-pointer select-none">
+                <div className="flex items-center gap-3 text-xs">
+                  <label className="flex items-center gap-2 cursor-pointer select-none px-3 py-1.5 rounded-lg border border-borderDark hover:border-brandAccent/40 transition-all">
                     <input
                       type="checkbox"
                       checked={filterBookmarked}
                       onChange={(e) => setFilterBookmarked(e.target.checked)}
                       className="rounded border-borderDark text-brandAccent focus:ring-brandAccent bg-darkBg"
                     />
-                    <span className={`flex items-center gap-1 ${filterBookmarked ? 'text-brandAccent font-bold' : 'text-gray-400'}`}>
-                      <Star size={12} fill={filterBookmarked ? 'currentColor' : 'none'} /> Bookmarked Only
+                    <span className={`flex items-center gap-1.5 font-semibold ${filterBookmarked ? 'text-brandAccent' : 'text-textMuted'}`}>
+                      <Star size={11} fill={filterBookmarked ? 'currentColor' : 'none'} /> Bookmarked
                     </span>
                   </label>
 
-                  {/* Predicted Trend Filter */}
-                  <label className="flex items-center gap-2 cursor-pointer select-none">
+                  <label className="flex items-center gap-2 cursor-pointer select-none px-3 py-1.5 rounded-lg border border-borderDark hover:border-brandViolet/40 transition-all">
                     <input
                       type="checkbox"
                       checked={filterPredictedTrend}
                       onChange={(e) => setFilterPredictedTrend(e.target.checked)}
                       className="rounded border-borderDark text-brandAccent focus:ring-brandAccent bg-darkBg"
                     />
-                    <span className={`font-bold ${filterPredictedTrend ? 'text-brandAccent' : 'text-gray-400'}`}>
-                      Predicted Trend Only
+                    <span className={`font-semibold ${filterPredictedTrend ? 'text-brandViolet' : 'text-textMuted'}`}>
+                      🔥 Predicted Trends
                     </span>
                   </label>
                 </div>
@@ -664,25 +666,34 @@ export default function App() {
                 <div className="xl:col-span-3 flex flex-col gap-5">
                   {activeQuestion ? (
                     <>
-                      {/* The Question Card */}
-                      <div className="glass-panel rounded-2xl p-6 border border-borderDark relative overflow-hidden">
-                        <div className="flex items-center justify-between mb-4 pb-3 border-b border-borderDark/25">
-                          <div className="flex items-center gap-2">
-                            <span className="px-2.5 py-0.5 rounded-full text-[10px] bg-brandPrimary/10 border border-brandPrimary/20 text-brandPrimary font-bold uppercase tracking-wider">
-                              {activeQuestion.format} • {activeQuestion.marks} Mark(s)
+                      {/* The Question Card — Premium */}
+                      <div className="glass-panel-elevated rounded-2xl p-6 border border-borderDark/70 relative overflow-hidden transition-all duration-300">
+                        {/* Decorative top gradient line */}
+                        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brandPrimary/60 to-transparent" />
+                        
+                        <div className="flex items-center justify-between mb-5 pb-4 border-b border-borderDark/40">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide ${
+                              activeQuestion.format === 'MCQ' ? 'badge-mcq' :
+                              activeQuestion.format === 'MSQ' ? 'badge-msq' : 'badge-nat'
+                            }`}>
+                              {activeQuestion.format}
                             </span>
                             
-                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${
-                              activeQuestion.difficulty === 'easy' ? 'bg-brandGreen/25 text-brandGreen' :
-                              activeQuestion.difficulty === 'medium' ? 'bg-brandAccent/25 text-brandAccent' :
-                              'bg-brandRed/25 text-brandRed'
+                            <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wide ${
+                              activeQuestion.difficulty === 'easy' ? 'badge-easy' :
+                              activeQuestion.difficulty === 'medium' ? 'badge-medium' : 'badge-hard'
                             }`}>
-                              {activeQuestion.difficulty === 'easy' ? '🟢 Easy' : activeQuestion.difficulty === 'medium' ? '🟡 Medium' : '🔴 Hard'}
+                              {activeQuestion.difficulty}
+                            </span>
+
+                            <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-white/5 border border-white/8 text-textSecondary">
+                              {activeQuestion.marks} mark{activeQuestion.marks > 1 ? 's' : ''}
                             </span>
                             
                             {activeQuestion.is_predicted_trend && (
-                              <span className="px-2 py-0.5 rounded-full bg-brandAccent/10 border border-brandAccent/20 text-brandAccent text-[9px] font-bold uppercase tracking-widest animate-pulse">
-                                Predicted Trend Q
+                              <span className="px-2.5 py-1 rounded-full bg-brandViolet/15 border border-brandViolet/30 text-brandViolet text-[9px] font-bold uppercase tracking-widest flex items-center gap-1">
+                                <span className="w-1.5 h-1.5 rounded-full bg-brandViolet animate-pulse" /> Predicted
                               </span>
                             )}
                           </div>
@@ -690,10 +701,10 @@ export default function App() {
                           {/* Bookmark Star Toggle */}
                           <button
                             onClick={() => toggleBookmark(activeQuestion.id)}
-                            className={`p-2 rounded-xl border transition-all ${
+                            className={`p-2 rounded-xl border transition-all duration-200 ${
                               bookmarkedList.includes(activeQuestion.id)
-                                ? 'bg-brandAccent/20 border-brandAccent text-brandAccent'
-                                : 'bg-darkBg/20 border-borderDark text-gray-500 hover:text-gray-300'
+                                ? 'bg-brandAmber/20 border-brandAmber/50 text-brandAmber shadow-sm'
+                                : 'bg-transparent border-borderDark text-textMuted hover:text-white hover:border-borderMid'
                             }`}
                             title="Bookmark Question"
                           >
@@ -708,40 +719,40 @@ export default function App() {
 
                         {/* Options or NAT inputs */}
                         {activeQuestion.format === 'MCQ' || activeQuestion.format === 'MSQ' ? (
-                          <div className="flex flex-col gap-2.5">
+                          <div className="flex flex-col gap-2">
                             {Object.entries(activeQuestion.options || {}).map(([key, val]) => {
                               const isSelected = selectedOptions.includes(key);
                               return (
                                 <button
                                   key={key}
                                   onClick={() => toggleOption(key)}
-                                  className={`w-full flex items-center justify-between text-left p-3.5 rounded-xl border text-xs transition-all ${
-                                    isSelected 
-                                      ? 'bg-brandPrimary/10 border-brandPrimary text-white font-semibold' 
-                                      : 'border-borderDark bg-[#12121e]/40 text-gray-300 hover:border-gray-600 hover:text-white'
+                                  className={`option-item w-full flex items-center text-left p-4 rounded-xl text-sm transition-all duration-200 ${
+                                    isSelected ? 'selected' : ''
                                   }`}
                                 >
-                                  <span className="flex items-center gap-3">
-                                    <span className={`w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-mono font-bold ${
-                                      isSelected ? 'bg-brandPrimary text-white' : 'bg-darkBg border border-borderDark text-gray-500'
+                                  <span className="flex items-center gap-3.5 w-full">
+                                    <span className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-mono font-bold flex-shrink-0 transition-all ${
+                                      isSelected 
+                                        ? 'bg-brandPrimary text-white shadow-glow-sm' 
+                                        : 'bg-surfaceBg border border-borderMid text-textMuted'
                                     }`}>
                                       {key}
                                     </span>
-                                    <MathContent content={val} className="leading-relaxed" />
+                                    <MathContent content={val} className="leading-relaxed text-xs text-textPrimary" />
                                   </span>
                                 </button>
                               );
                             })}
                           </div>
                         ) : (
-                          <div className="flex flex-col gap-2.5 max-w-sm">
-                            <label className="text-[11px] text-gray-400 font-bold uppercase tracking-wider">Input Numerical Answer</label>
+                          <div className="flex flex-col gap-2.5 max-w-xs">
+                            <label className="text-[10px] text-textMuted font-bold uppercase tracking-wider">Numerical Answer</label>
                             <input
                               type="number"
                               step="any"
                               value={natAnswer}
                               onChange={(e) => setNatAnswer(e.target.value)}
-                              className="bg-darkBg border border-borderDark rounded-xl px-4 py-3 text-sm text-gray-200 focus:outline-none focus:border-brandPrimary/60"
+                              className="bg-surfaceBg border border-borderMid rounded-xl px-4 py-3 text-sm text-textPrimary focus:outline-none focus:border-brandPrimary/60 focus:ring-1 focus:ring-brandPrimary/30 placeholder-textMuted transition-all"
                               placeholder="e.g. 5.44"
                             />
                           </div>
@@ -752,19 +763,25 @@ export default function App() {
                           <button
                             onClick={handleSubmit}
                             disabled={isSubmitting || (activeQuestion.format !== 'NAT' && selectedOptions.length === 0) || (activeQuestion.format === 'NAT' && !natAnswer)}
-                            className="mt-6 px-5 py-2.5 rounded-xl bg-brandPrimary text-white hover:bg-brandPrimary/80 transition-colors text-xs font-bold disabled:opacity-40 shadow-glow"
+                            className="mt-6 btn-primary px-6 py-3 rounded-xl text-sm font-bold disabled:opacity-40 disabled:cursor-not-allowed disabled:transform-none flex items-center gap-2"
                           >
-                            {isSubmitting ? 'Evaluating answer...' : 'Submit Answer'}
+                            {isSubmitting ? (
+                              <><Zap size={14} className="animate-spin" /> Evaluating...</>
+                            ) : (
+                              <><CheckCircle size={14} /> Submit Answer</>
+                            )}
                           </button>
                         ) : (
-                          <div className="mt-6 flex items-center gap-3">
-                            <div className={`p-2.5 rounded-xl border flex items-center gap-2 text-xs font-semibold ${
+                          <div className="mt-6 flex items-center gap-3 flex-wrap animate-scale-in">
+                            <div className={`px-4 py-2.5 rounded-xl border flex items-center gap-2.5 text-sm font-bold flex-1 ${
                               submissionResult.isCorrect 
-                                ? 'bg-brandGreen/10 border-brandGreen/25 text-brandGreen' 
-                                : 'bg-brandRed/10 border-brandRed/25 text-brandRed'
+                                ? 'bg-brandGreen/10 border-brandGreen/30 text-brandGreen shadow-glow-green' 
+                                : 'bg-brandRed/10 border-brandRed/30 text-brandRed'
                             }`}>
-                              {submissionResult.isCorrect ? <CheckCircle size={16} /> : <XCircle size={16} />}
-                              <span>{submissionResult.isCorrect ? 'Correct Answer!' : `Incorrect! Correct answer was: ${submissionResult.correctAnswer}`}</span>
+                              {submissionResult.isCorrect 
+                                ? <><CheckCircle size={18} /> <span>Correct! Well done.</span></> 
+                                : <><XCircle size={18} /> <span>Incorrect. Answer: <strong>{submissionResult.correctAnswer}</strong></span></>
+                              }
                             </div>
                             
                             <button
@@ -776,9 +793,9 @@ export default function App() {
                                   fetchQuestions();
                                 }
                               }}
-                              className="border border-borderDark px-4 py-2.5 rounded-xl hover:border-brandPrimary/40 transition-colors text-xs font-bold"
+                              className="btn-ghost px-5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all"
                             >
-                              Next Question
+                              Next <ChevronRight size={14} />
                             </button>
                           </div>
                         )}
@@ -786,36 +803,32 @@ export default function App() {
 
                       {/* Multi-Route Solution panel (Shown after submit) */}
                       {submissionResult?.submitted && (
-                        <div className="glass-panel rounded-2xl p-5 border border-borderDark flex flex-col gap-3">
-                          <div className="flex items-center justify-between border-b border-borderDark pb-2">
-                            <h4 className="font-semibold text-gray-200 text-sm">Multi-Route Solution Engine</h4>
+                        <div className="glass-panel-elevated rounded-2xl p-5 border border-borderDark/60 flex flex-col gap-4 animate-fade-in">
+                          {/* Top line glow */}
+                          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brandCyan/40 to-transparent" />
+                          <div className="flex items-center justify-between pb-3 border-b border-borderDark/40">
+                            <div className="flex items-center gap-2.5">
+                              <div className="p-1.5 rounded-lg bg-brandCyan/15 border border-brandCyan/20">
+                                <Zap size={13} className="text-brandCyan" />
+                              </div>
+                              <h4 className="font-bold text-white text-sm">Solution Engine</h4>
+                            </div>
                             
                             {/* Tabs */}
-                            <div className="flex bg-darkBg rounded-lg p-1 border border-borderDark text-[10px]">
-                              <button
-                                onClick={() => setSolutionTab('standard')}
-                                className={`px-2 py-0.5 rounded transition-colors ${
-                                  solutionTab === 'standard' ? 'bg-brandPrimary text-white font-bold' : 'text-gray-400 hover:text-white'
-                                }`}
-                              >
-                                Standard Proof
-                              </button>
-                              <button
-                                onClick={() => setSolutionTab('alternative')}
-                                className={`px-2 py-0.5 rounded transition-colors ${
-                                  solutionTab === 'alternative' ? 'bg-brandPrimary text-white font-bold' : 'text-gray-400 hover:text-white'
-                                }`}
-                              >
-                                Alternate Route
-                              </button>
-                              <button
-                                onClick={() => setSolutionTab('hacker')}
-                                className={`px-2 py-0.5 rounded transition-colors ${
-                                  solutionTab === 'hacker' ? 'bg-brandPrimary text-white font-bold' : 'text-gray-400 hover:text-white'
-                                }`}
-                              >
-                                Hacker Tricks
-                              </button>
+                            <div className="flex bg-darkBg/80 rounded-lg p-1 border border-borderDark/60">
+                              {([['standard', 'Standard'], ['alternative', 'Alternate'], ['hacker', '⚡ Tricks']] as const).map(([k, label]) => (
+                                <button
+                                  key={k}
+                                  onClick={() => setSolutionTab(k)}
+                                  className={`px-3 py-1 rounded-md text-[10px] font-bold transition-all ${
+                                    solutionTab === k 
+                                      ? 'bg-brandPrimary text-white shadow-glow-sm' 
+                                      : 'text-textMuted hover:text-textPrimary'
+                                  }`}
+                                >
+                                  {label}
+                                </button>
+                              ))}
                             </div>
                           </div>
 
@@ -1009,6 +1022,11 @@ export default function App() {
           {/* TAB 5: SYLLABUS RESOURCES HUB */}
           {activeTab === 'resources' && (
             <SyllabusResources />
+          )}
+
+          {/* TAB 6: PREPARATION TRACKER */}
+          {activeTab === 'tracker' && (
+            <PreparationTracker />
           )}
 
         </section>

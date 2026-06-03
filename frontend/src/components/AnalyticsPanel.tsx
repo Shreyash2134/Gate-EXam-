@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Award, Zap, AlertTriangle, CheckCircle, BarChart3, Clock, LayoutGrid, TrendingUp, Info } from 'lucide-react';
+import { Award, Zap, AlertTriangle, CheckCircle, BarChart3, Clock, LayoutGrid, TrendingUp, Info, RefreshCw } from 'lucide-react';
 
 interface TopicAnalytics {
   topic_id: number;
@@ -185,128 +185,154 @@ export const AnalyticsPanel: React.FC = () => {
   const strokeDashoffset = circumference - (rankInfo.progressPercentage / 100) * circumference;
 
   return (
-    <div className="flex flex-col gap-6 h-full text-gray-300">
+    <div className="flex flex-col gap-8 h-full text-gray-300 animate-fadeIn">
       {/* Real-time Dashboard Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Award size={20} className="text-brandAccent" />
-          <h3 className="font-black text-gray-100 text-lg tracking-wide">GATE DA RANK BOOSTER DASHBOARD</h3>
+      <div className="flex items-center justify-between pb-4 border-b border-white/5">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brandViolet to-brandCyan flex items-center justify-center shadow-lg shadow-brandViolet/20 animate-pulseGlow">
+            <Award size={20} className="text-white drop-shadow-md" />
+          </div>
+          <h3 className="font-black text-white text-xl tracking-tight">GATE DA TELEMETRY HUB</h3>
         </div>
-        <button
-          onClick={fetchAnalytics}
-          className="text-xs border border-borderDark px-3 py-1.5 rounded-xl hover:border-brandPrimary/40 transition-all text-gray-400 hover:text-white"
-        >
-          Refresh Dashboard
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={async () => {
+              if (window.confirm("Are you sure you want to permanently delete all your analytics and telemetry data? This cannot be undone.")) {
+                try {
+                  const res = await fetch('http://localhost:8000/api/analytics/reset', { method: 'DELETE' });
+                  if (res.ok) {
+                    fetchAnalytics();
+                  }
+                } catch (e) {
+                  console.error("Failed to reset analytics");
+                }
+              }
+            }}
+            className="text-xs font-bold border border-brandRed/20 bg-brandRed/10 px-4 py-2 rounded-xl hover:bg-brandRed/20 hover:border-brandRed/40 transition-all duration-300 text-brandRed flex items-center gap-2"
+          >
+            RESET
+          </button>
+          <button
+            onClick={fetchAnalytics}
+            className="text-xs font-bold border border-white/10 bg-surfaceBg/40 px-4 py-2 rounded-xl hover:border-brandCyan/40 transition-all duration-300 text-gray-400 hover:text-white flex items-center gap-2"
+          >
+            <RefreshCw size={14} className={isLoading ? "animate-spin" : ""} />
+            SYNC DATA
+          </button>
+        </div>
       </div>
 
       {/* Main Metric Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left 2 Columns: Key Indicators Grid */}
-        <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Accuracy */}
-          <div className="glass-panel rounded-2xl p-5 border border-borderDark flex flex-col justify-between">
-            <div className="flex items-center justify-between text-gray-400 text-[11px] font-bold uppercase tracking-wider">
+          <div className="glass-panel-elevated rounded-2xl p-6 border border-white/5 flex flex-col justify-between group hover:border-white/10 transition-all duration-300 relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-24 h-24 bg-brandViolet/10 rounded-full blur-2xl group-hover:bg-brandViolet/20 transition-all duration-500" />
+            <div className="flex items-center justify-between text-gray-400 text-[11px] font-bold uppercase tracking-widest relative z-10">
               <span>Overall Accuracy</span>
-              <BarChart3 size={14} className="text-brandPrimary" />
+              <BarChart3 size={16} className="text-brandViolet" />
             </div>
-            <div className="my-3">
-              <span className="text-3xl font-black text-gray-100">{data.overall_accuracy}%</span>
-              <div className="w-full h-1.5 bg-borderDark rounded-full mt-2.5 overflow-hidden">
+            <div className="my-4 relative z-10">
+              <span className="text-4xl font-black text-white tracking-tighter">{data.overall_accuracy}%</span>
+              <div className="w-full h-1.5 bg-black/40 rounded-full mt-3 overflow-hidden shadow-inner">
                 <div 
-                  className={`h-full rounded-full ${accuracyPassed ? 'bg-brandGreen' : 'bg-brandRed'}`}
+                  className={`h-full rounded-full transition-all duration-1000 ${accuracyPassed ? 'bg-gradient-to-r from-brandGreen to-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.5)]' : 'bg-gradient-to-r from-brandRed to-rose-400 shadow-[0_0_10px_rgba(244,63,94,0.5)]'}`}
                   style={{ width: `${data.overall_accuracy}%` }}
                 />
               </div>
             </div>
-            <div className="flex items-center gap-1.5 text-[10px]">
+            <div className="flex items-center gap-2 text-xs font-medium relative z-10">
               {accuracyPassed ? (
-                <CheckCircle size={12} className="text-brandGreen shrink-0" />
+                <CheckCircle size={14} className="text-brandGreen shrink-0" />
               ) : (
-                <AlertTriangle size={12} className="text-brandRed shrink-0" />
+                <AlertTriangle size={14} className="text-brandRed shrink-0" />
               )}
               <span className={accuracyPassed ? 'text-brandGreen' : 'text-brandRed'}>
-                {accuracyPassed ? 'AIR < 100 Safe (>= 80%)' : 'Needs Work (Goal: 80%+)'}
+                {accuracyPassed ? 'AIR < 100 Safe (>= 80%)' : 'Critical Focus Area (Goal: 80%+)'}
               </span>
             </div>
           </div>
 
           {/* Timing */}
-          <div className="glass-panel rounded-2xl p-5 border border-borderDark flex flex-col justify-between">
-            <div className="flex items-center justify-between text-gray-400 text-[11px] font-bold uppercase tracking-wider">
+          <div className="glass-panel-elevated rounded-2xl p-6 border border-white/5 flex flex-col justify-between group hover:border-white/10 transition-all duration-300 relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-24 h-24 bg-brandCyan/10 rounded-full blur-2xl group-hover:bg-brandCyan/20 transition-all duration-500" />
+            <div className="flex items-center justify-between text-gray-400 text-[11px] font-bold uppercase tracking-widest relative z-10">
               <span>Mean Time Per Mark</span>
-              <Clock size={14} className="text-brandAccent" />
+              <Clock size={16} className="text-brandCyan" />
             </div>
-            <div className="my-3">
-              <span className="text-3xl font-black text-gray-100">{data.avg_seconds_per_mark}s</span>
-              <div className="w-full h-1.5 bg-borderDark rounded-full mt-2.5 overflow-hidden">
+            <div className="my-4 relative z-10">
+              <span className="text-4xl font-black text-white tracking-tighter">{data.avg_seconds_per_mark}s</span>
+              <div className="w-full h-1.5 bg-black/40 rounded-full mt-3 overflow-hidden shadow-inner">
                 <div 
-                  className={`h-full rounded-full ${timingPassed ? 'bg-brandGreen' : 'bg-brandRed'}`}
+                  className={`h-full rounded-full transition-all duration-1000 ${timingPassed ? 'bg-gradient-to-r from-brandGreen to-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.5)]' : 'bg-gradient-to-r from-brandAmber to-yellow-400 shadow-[0_0_10px_rgba(245,158,11,0.5)]'}`}
                   style={{ width: `${Math.min((data.avg_seconds_per_mark / 200) * 100, 100)}%` }}
                 />
               </div>
             </div>
-            <div className="flex items-center gap-1.5 text-[10px]">
+            <div className="flex items-center gap-2 text-xs font-medium relative z-10">
               {timingPassed ? (
-                <CheckCircle size={12} className="text-brandGreen shrink-0" />
+                <CheckCircle size={14} className="text-brandGreen shrink-0" />
               ) : (
-                <AlertTriangle size={12} className="text-brandRed shrink-0" />
+                <AlertTriangle size={14} className="text-brandAmber shrink-0" />
               )}
-              <span className={timingPassed ? 'text-brandGreen' : 'text-brandRed'}>
+              <span className={timingPassed ? 'text-brandGreen' : 'text-brandAmber'}>
                 {timingPassed ? 'AIR < 100 Pace (<= 108s)' : 'Over-investing time per question'}
               </span>
             </div>
           </div>
 
           {/* MSQ Trap */}
-          <div className="glass-panel rounded-2xl p-5 border border-borderDark flex flex-col justify-between">
-            <div className="flex items-center justify-between text-gray-400 text-[11px] font-bold uppercase tracking-wider">
+          <div className="glass-panel-elevated rounded-2xl p-6 border border-white/5 flex flex-col justify-between group hover:border-white/10 transition-all duration-300 relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-24 h-24 bg-brandRed/10 rounded-full blur-2xl group-hover:bg-brandRed/20 transition-all duration-500" />
+            <div className="flex items-center justify-between text-gray-400 text-[11px] font-bold uppercase tracking-widest relative z-10">
               <span>MSQ Trap Index</span>
-              <AlertTriangle size={14} className="text-brandRed" />
+              <AlertTriangle size={16} className="text-brandRed" />
             </div>
-            <div className="my-3">
-              <span className="text-3xl font-black text-gray-100">{data.msq_trap_index}%</span>
-              <div className="w-full h-1.5 bg-borderDark rounded-full mt-2.5 overflow-hidden">
+            <div className="my-4 relative z-10">
+              <span className="text-4xl font-black text-white tracking-tighter">{data.msq_trap_index}%</span>
+              <div className="w-full h-1.5 bg-black/40 rounded-full mt-3 overflow-hidden shadow-inner">
                 <div 
-                  className={`h-full rounded-full ${msqTrapSafe ? 'bg-brandGreen' : 'bg-brandRed'}`}
+                  className={`h-full rounded-full transition-all duration-1000 ${msqTrapSafe ? 'bg-gradient-to-r from-brandGreen to-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.5)]' : 'bg-gradient-to-r from-brandRed to-rose-400 shadow-[0_0_10px_rgba(244,63,94,0.5)]'}`}
                   style={{ width: `${data.msq_trap_index}%` }}
                 />
               </div>
             </div>
-            <div className="flex items-center gap-1.5 text-[10px]">
+            <div className="flex items-center gap-2 text-xs font-medium relative z-10">
               {msqTrapSafe ? (
-                <CheckCircle size={12} className="text-brandGreen shrink-0" />
+                <CheckCircle size={14} className="text-brandGreen shrink-0" />
               ) : (
-                <AlertTriangle size={12} className="text-brandRed shrink-0 animate-pulse" />
+                <AlertTriangle size={14} className="text-brandRed shrink-0 animate-pulse" />
               )}
               <span className={msqTrapSafe ? 'text-brandGreen' : 'text-brandRed'}>
-                {msqTrapSafe ? 'Defending traps well' : 'Susceptible to empty set/partial MSQ traps'}
+                {msqTrapSafe ? 'Defending traps well' : 'Highly susceptible to MSQ traps'}
               </span>
             </div>
           </div>
 
           {/* Scratchpad Chaos */}
-          <div className="glass-panel rounded-2xl p-5 border border-borderDark flex flex-col justify-between">
-            <div className="flex items-center justify-between text-gray-400 text-[11px] font-bold uppercase tracking-wider">
-              <span>Scratchpad Chaos Score</span>
-              <LayoutGrid size={14} className="text-brandAccent" />
+          <div className="glass-panel-elevated rounded-2xl p-6 border border-white/5 flex flex-col justify-between group hover:border-white/10 transition-all duration-300 relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-24 h-24 bg-brandAmber/10 rounded-full blur-2xl group-hover:bg-brandAmber/20 transition-all duration-500" />
+            <div className="flex items-center justify-between text-gray-400 text-[11px] font-bold uppercase tracking-widest relative z-10">
+              <span>Scratchpad Chaos</span>
+              <LayoutGrid size={16} className="text-brandAmber" />
             </div>
-            <div className="my-3">
-              <span className="text-3xl font-black text-gray-100">{data.scratchpad_chaos_score}/100</span>
-              <div className="w-full h-1.5 bg-borderDark rounded-full mt-2.5 overflow-hidden">
+            <div className="my-4 relative z-10">
+              <span className="text-4xl font-black text-white tracking-tighter">{data.scratchpad_chaos_score}<span className="text-xl text-gray-500">/100</span></span>
+              <div className="w-full h-1.5 bg-black/40 rounded-full mt-3 overflow-hidden shadow-inner">
                 <div 
-                  className={`h-full rounded-full ${scratchpadSafe ? 'bg-brandGreen' : 'bg-brandRed'}`}
+                  className={`h-full rounded-full transition-all duration-1000 ${scratchpadSafe ? 'bg-gradient-to-r from-brandGreen to-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.5)]' : 'bg-gradient-to-r from-brandAmber to-yellow-400 shadow-[0_0_10px_rgba(245,158,11,0.5)]'}`}
                   style={{ width: `${data.scratchpad_chaos_score}%` }}
                 />
               </div>
             </div>
-            <div className="flex items-center gap-1.5 text-[10px] truncate">
+            <div className="flex items-center gap-2 text-xs font-medium relative z-10 truncate">
               {scratchpadSafe ? (
-                <CheckCircle size={12} className="text-brandGreen shrink-0" />
+                <CheckCircle size={14} className="text-brandGreen shrink-0" />
               ) : (
-                <AlertTriangle size={12} className="text-brandRed shrink-0" />
+                <AlertTriangle size={14} className="text-brandAmber shrink-0" />
               )}
-              <span className={scratchpadSafe ? 'text-brandGreen' : 'text-brandRed'}>
+              <span className={scratchpadSafe ? 'text-brandGreen' : 'text-brandAmber'}>
                 {scratchpadSafe ? 'Elite structured scratchpad' : 'Calculation error risk high'}
               </span>
             </div>
@@ -314,54 +340,55 @@ export const AnalyticsPanel: React.FC = () => {
         </div>
 
         {/* Right 1 Column: Predicted Rank Ring Widget */}
-        <div className="glass-panel rounded-2xl border border-borderDark p-6 flex flex-col justify-between relative overflow-hidden bg-darkBg/60">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-brandPrimary/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="glass-panel-elevated rounded-2xl border border-white/5 p-8 flex flex-col justify-between relative overflow-hidden group">
+          <div className="absolute -top-32 -right-32 w-64 h-64 bg-brandViolet/20 rounded-full blur-[80px] pointer-events-none group-hover:bg-brandViolet/30 transition-all duration-700" />
+          <div className="absolute -bottom-32 -left-32 w-64 h-64 bg-brandCyan/10 rounded-full blur-[80px] pointer-events-none transition-all duration-700" />
           
-          <div className="flex items-center justify-between text-gray-400 text-[11px] font-bold uppercase tracking-wider pb-3 border-b border-borderDark/20">
-            <span className="flex items-center gap-1"><TrendingUp size={12} className="text-brandAccent" /> PREDICTED RANK</span>
-            <span className="text-gray-500 hover:text-gray-300 cursor-help" title="Calculated from accuracy benchmarks and step speeds">
-              <Info size={12} />
+          <div className="flex items-center justify-between text-gray-400 text-[11px] font-bold uppercase tracking-widest pb-4 border-b border-white/5 relative z-10">
+            <span className="flex items-center gap-2"><TrendingUp size={14} className="text-brandViolet" /> RANK PREDICTOR</span>
+            <span className="text-gray-500 hover:text-gray-300 cursor-help transition-colors" title="Calculated from accuracy benchmarks and step speeds">
+              <Info size={14} />
             </span>
           </div>
 
-          <div className="flex items-center justify-center py-6">
+          <div className="flex items-center justify-center py-8 relative z-10">
             <div className="relative flex items-center justify-center">
               {/* SVG Ring */}
-              <svg width="130" height="130" className="rotate-[-90deg]">
+              <svg width="180" height="180" className="rotate-[-90deg] drop-shadow-lg">
                 <circle
-                  cx="65"
-                  cy="65"
-                  r={radius}
-                  className="stroke-borderDark"
-                  strokeWidth="8"
+                  cx="90"
+                  cy="90"
+                  r={76}
+                  className="stroke-black/40"
+                  strokeWidth="12"
                   fill="none"
                 />
                 <circle
-                  cx="65"
-                  cy="65"
-                  r={radius}
-                  className={`${rankInfo.ringColor} transition-all duration-500`}
-                  strokeWidth="8"
+                  cx="90"
+                  cy="90"
+                  r={76}
+                  className={`${rankInfo.ringColor} transition-all duration-1000 ease-out`}
+                  strokeWidth="12"
                   fill="none"
-                  strokeDasharray={circumference}
-                  strokeDashoffset={strokeDashoffset}
+                  strokeDasharray={2 * Math.PI * 76}
+                  strokeDashoffset={2 * Math.PI * 76 - (rankInfo.progressPercentage / 100) * (2 * Math.PI * 76)}
                   strokeLinecap="round"
                 />
               </svg>
               {/* Inner Rank Text */}
-              <div className="absolute flex flex-col items-center justify-center">
-                <span className={`text-xl font-black ${rankInfo.rankColor} tracking-tight`}>{rankInfo.rankText}</span>
-                <span className="text-[9px] text-gray-500 font-bold uppercase tracking-widest mt-0.5">ESTIMATE</span>
+              <div className="absolute flex flex-col items-center justify-center text-center">
+                <span className={`text-2xl font-black ${rankInfo.rankColor} tracking-tight`}>{rankInfo.rankText}</span>
+                <span className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mt-1">ESTIMATE</span>
               </div>
             </div>
           </div>
 
-          <div className="space-y-1.5 text-center mt-2">
-            <p className="text-[11px] leading-relaxed text-gray-300 px-2 font-medium">
+          <div className="space-y-3 text-center mt-4 relative z-10 bg-black/20 p-4 rounded-xl border border-white/5">
+            <p className="text-xs leading-relaxed text-gray-300 font-medium">
               {rankInfo.description}
             </p>
-            <div className="text-[9px] text-gray-500 font-semibold uppercase tracking-wider mt-1">
-              Based on {data.total_attempts} total attempts
+            <div className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">
+              Based on {data.total_attempts} verified attempts
             </div>
           </div>
         </div>
