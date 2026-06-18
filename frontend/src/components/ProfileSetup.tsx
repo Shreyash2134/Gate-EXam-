@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { User, Award, Calendar, ChevronRight } from 'lucide-react';
 
+
 interface Profile {
   name: string;
   target_rank: number;

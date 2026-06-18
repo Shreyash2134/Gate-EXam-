@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Play, Pause, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Terminal, Table2, Cpu, RefreshCw, AlertCircle, HelpCircle, Code } from 'lucide-react';
 import { MathContent } from './MathContent';
 
+
 interface TraceStep {
   step: number;
   line: number;

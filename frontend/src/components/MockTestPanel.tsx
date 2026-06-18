@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Play, Clipboard, CheckCircle2, AlertTriangle, Clock, RefreshCw, BookOpen, ChevronLeft, ChevronRight, Star } from 'lucide-react';
 import { MathContent } from './MathContent';
 
+
 interface Question {
   id: number;
   topic_id: number;

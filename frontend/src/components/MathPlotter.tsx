@@ -3,6 +3,7 @@ import Plotly from 'plotly.js-dist-min';
 import { Play, Pause, ChevronLeft, ChevronRight, RotateCcw, Activity, HelpCircle, AlertCircle, Info } from 'lucide-react';
 import { MathContent } from './MathContent';
 
+
 interface MathPlotterProps {
   initialExpr?: string;
   initialStartX?: number;

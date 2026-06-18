@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Award, Zap, AlertTriangle, CheckCircle, BarChart3, Clock, LayoutGrid, TrendingUp, Info, RefreshCw } from 'lucide-react';
 
+
 interface TopicAnalytics {
   topic_id: number;
   topic_name: string;

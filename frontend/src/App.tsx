@@ -13,6 +13,7 @@ import { BayesVisualizer } from './components/BayesVisualizer';
 import { LinearAlgebraVisualizer } from './components/LinearAlgebraVisualizer';
 import { SyllabusResources } from './components/SyllabusResources';
 import PreparationTracker from './components/PreparationTracker';
+
 // Lazy loaded heavy visual components
 const MathPlotter = lazy(() => import('./components/MathPlotter').then(m => ({ default: m.MathPlotter })));
 const AlgorithmicTrees = lazy(() => import('./components/AlgorithmicTrees').then(m => ({ default: m.AlgorithmicTrees })));
