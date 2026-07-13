@@ -73,7 +73,7 @@ function RadialProgress({ percentage, size = 80 }: { percentage: number; size?: 
 }
 
 export default function PreparationTracker() {
-  const [examType, setExamType] = useState<'DA'>('DA');
+  const [examType] = useState<'DA'>('DA');
   const [activeSubject, setActiveSubject] = useState<string>('');
   const [progress, setProgress] = useState<any>({});
   const [expandedTopics, setExpandedTopics] = useState<Record<string, boolean>>({});
@@ -306,7 +306,6 @@ export default function PreparationTracker() {
           {Object.keys(currentSyllabus).map(subject => {
             const ss = subjectStats[subject] || { total: 0, completed: 0, percentage: 0 };
             const isActive = activeSubject === subject;
-            const accent = SUBJECT_ACCENT[subject] || '#8b5cf6';
             const isDone = ss.percentage === 100;
             
             return (

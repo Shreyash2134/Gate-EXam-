@@ -181,9 +181,9 @@ export const AnalyticsPanel: React.FC = () => {
   const rankInfo = getRankEstimateData(data.overall_accuracy, data.avg_seconds_per_mark, data.msq_trap_index);
 
   // SVG Progress Ring geometry
-  const radius = 52;
-  const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (rankInfo.progressPercentage / 100) * circumference;
+  // const radius = 52;
+  // const circumference = 2 * Math.PI * radius;
+  // const strokeDashoffset = circumference - (rankInfo.progressPercentage / 100) * circumference;
 
   return (
     <div className="flex flex-col gap-8 h-full text-gray-300 animate-fadeIn">
