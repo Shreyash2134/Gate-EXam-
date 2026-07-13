@@ -19,8 +19,12 @@
       "dest": "/backend/main.py"
     },
     {
-      "src": "/(.*)",
+      "src": "/(assets/.*|Data/.*|PYQ/.*|Topic_Resources/.*|.*\\.(js|css|svg|json|png|jpg|jpeg|gif|ico|woff|woff2|pdf|txt))$",
       "dest": "/frontend/$1"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/frontend/index.html"
     }
   ]
 }
