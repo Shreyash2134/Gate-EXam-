@@ -91,7 +91,7 @@ export const MathPlotter: React.FC<MathPlotterProps> = ({
     stopPlayback();
     
     try {
-      const response = await fetch('http://localhost:8000/api/math/gradient-descent', {
+      const response = await fetch('/api/math/gradient-descent', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

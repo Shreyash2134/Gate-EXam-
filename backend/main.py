@@ -13,6 +13,7 @@ from database import (
 )
 from sandbox.tracer import trace_code_execution
 from math_engine import generate_gradient_steps
+from chat import router as chat_router
 
 app = FastAPI(title="GATE DA Interactive Visualization & Rank-Booster Platform API")
 
@@ -24,6 +25,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(chat_router)
 
 @app.on_event("startup")
 def on_startup():

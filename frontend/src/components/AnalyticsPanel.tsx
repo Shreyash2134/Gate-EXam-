@@ -41,12 +41,12 @@ export const AnalyticsPanel: React.FC = () => {
     setIsLoading(true);
     try {
       // Fetch general analytics
-      const resAnal = await fetch('http://localhost:8000/api/analytics');
+      const resAnal = await fetch('/api/analytics');
       const resultAnal = await resAnal.json();
       setData(resultAnal);
 
       // Fetch progress trends for sparklines
-      const resProg = await fetch('http://localhost:8000/api/progress');
+      const resProg = await fetch('/api/progress');
       const resultProg = await resProg.json();
       setProgressData(resultProg);
     } catch (err) {
@@ -200,7 +200,7 @@ export const AnalyticsPanel: React.FC = () => {
             onClick={async () => {
               if (window.confirm("Are you sure you want to permanently delete all your analytics and telemetry data? This cannot be undone.")) {
                 try {
-                  const res = await fetch('http://localhost:8000/api/analytics/reset', { method: 'DELETE' });
+                  const res = await fetch('/api/analytics/reset', { method: 'DELETE' });
                   if (res.ok) {
                     fetchAnalytics();
                   }

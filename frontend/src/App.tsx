@@ -13,6 +13,7 @@ import { BayesVisualizer } from './components/BayesVisualizer';
 import { LinearAlgebraVisualizer } from './components/LinearAlgebraVisualizer';
 import { SyllabusResources } from './components/SyllabusResources';
 import PreparationTracker from './components/PreparationTracker';
+import { ChatWidget } from './components/ChatWidget';
 
 // Lazy loaded heavy visual components
 const MathPlotter = lazy(() => import('./components/MathPlotter').then(m => ({ default: m.MathPlotter })));
@@ -110,7 +111,7 @@ export default function App() {
 
   // Load syllabus tree topics and profile on mount
   useEffect(() => {
-    fetch('http://localhost:8000/api/topics')
+    fetch('/api/topics')
       .then(res => res.json())
       .then(data => {
         setTopics(data);
@@ -126,7 +127,7 @@ export default function App() {
   // Fetch bookmarks
   const fetchBookmarks = async () => {
     try {
-      const res = await fetch('http://localhost:8000/api/bookmarks');
+      const res = await fetch('/api/bookmarks');
       if (res.ok) {
         const data = await res.json();
         setBookmarkedList(data);
@@ -141,10 +142,10 @@ export default function App() {
     const isBookmarked = bookmarkedList.includes(qId);
     try {
       if (isBookmarked) {
-        await fetch(`http://localhost:8000/api/bookmarks/${qId}`, { method: 'DELETE' });
+        await fetch(`/api/bookmarks/${qId}`, { method: 'DELETE' });
         setBookmarkedList(prev => prev.filter(id => id !== qId));
       } else {
-        await fetch(`http://localhost:8000/api/bookmarks/${qId}`, { method: 'POST' });
+        await fetch(`/api/bookmarks/${qId}`, { method: 'POST' });
         setBookmarkedList(prev => [...prev, qId]);
       }
     } catch (e) {
@@ -163,7 +164,7 @@ export default function App() {
     setStrokeCount(0);
     stopTimer();
 
-    let url = `http://localhost:8000/api/questions?topic_id=${selectedTopicId}`;
+    let url = `/api/questions?topic_id=${selectedTopicId}`;
     if (filterFormat !== 'all') url += `&format=${filterFormat}`;
     if (filterDifficulty !== 'all') url += `&difficulty=${filterDifficulty}`;
     if (filterBookmarked) url += `&bookmarked_only=true`;
@@ -273,7 +274,7 @@ export default function App() {
     const ans = activeQuestion.format === 'NAT' ? natAnswer : selectedOptions;
     
     try {
-      const res = await fetch(`http://localhost:8000/api/questions/${activeQuestion.id}/submit`, {
+      const res = await fetch(`/api/questions/${activeQuestion.id}/submit`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1032,6 +1033,7 @@ export default function App() {
 
         </section>
       </main>
+      <ChatWidget />
     </div>
   );
 }

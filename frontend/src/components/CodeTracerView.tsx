@@ -195,7 +195,7 @@ export const CodeTracerView: React.FC<CodeTracerViewProps> = ({
     stopPlayback();
     
     try {
-      const response = await fetch('http://localhost:8000/api/trace', {
+      const response = await fetch('/api/trace', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code: codeToTrace }),

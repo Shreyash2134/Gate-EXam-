@@ -31,6 +31,12 @@ This platform combines a **FastAPI backend** and a **React 19 + TypeScript + Tai
 * **Predicted Rank Ring:** Circular progress ring visualizing rank progression.
 * **Countdown Widget:** Sidebar countdown showing days remaining until the GATE exam.
 
+### 5. 🤖 AI Chatbot Assistant
+* **Context-Aware Assistance:** A floating chat widget available on all pages that utilizes a robust streaming architecture via Server-Sent Events (SSE).
+* **Multiple Personas:** Users can interact with the AI using specialized personas such as "GATE Tutor", "Coding Assistant", "Strict Evaluator", and a "Default" general assistant.
+* **Math & Code Rendering:** The chatbot seamlessly renders complex mathematical formulas (LaTeX via KaTeX) and markdown code blocks to help students grasp concepts easily.
+* **Powered by Groq:** Uses the lightning-fast Groq API and Llama 3 models for highly accurate explanations of Data Science and AI topics.
+
 ---
 
 ## 🛠️ Technology Stack
@@ -54,6 +60,7 @@ This platform combines a **FastAPI backend** and a **React 19 + TypeScript + Tai
 gate/
 ├── backend/
 │   ├── main.py              # FastAPI endpoints (questions, bookmarks, mock tests, profile)
+│   ├── chat.py              # LLM integration using Groq and Server-Sent Events for the chatbot
 │   ├── database.py          # SQLAlchemy models (Question, UserBookmark, MockTestSession)
 │   ├── math_engine.py       # Symbolic solvers (descent algorithms, eigenvalues, Cramer's)
 │   ├── seed_all.py          # Seeding script populating 91 syllabus questions
@@ -95,6 +102,9 @@ python seed_all.py
 ```
 Start the FastAPI server:
 ```bash
+# Optional: set your Groq API key for the chatbot
+export GROQ_API_KEY="gsk_your_key_here"
+
 python -m uvicorn main:app --port 8000 --reload
 ```
 The API documentation will be available at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).

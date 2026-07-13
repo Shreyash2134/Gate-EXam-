@@ -80,7 +80,7 @@ export const MockTestPanel: React.FC = () => {
 
   const fetchBookmarks = async () => {
     try {
-      const res = await fetch('http://localhost:8000/api/bookmarks');
+      const res = await fetch('/api/bookmarks');
       if (res.ok) {
         const data = await res.json();
         setBookmarkedList(data);
@@ -94,10 +94,10 @@ export const MockTestPanel: React.FC = () => {
     const isBookmarked = bookmarkedList.includes(qId);
     try {
       if (isBookmarked) {
-        await fetch(`http://localhost:8000/api/bookmarks/${qId}`, { method: 'DELETE' });
+        await fetch(`/api/bookmarks/${qId}`, { method: 'DELETE' });
         setBookmarkedList(prev => prev.filter(id => id !== qId));
       } else {
-        await fetch(`http://localhost:8000/api/bookmarks/${qId}`, { method: 'POST' });
+        await fetch(`/api/bookmarks/${qId}`, { method: 'POST' });
         setBookmarkedList(prev => [...prev, qId]);
       }
     } catch (e) {
@@ -153,7 +153,7 @@ export const MockTestPanel: React.FC = () => {
   const startMockTest = async () => {
     setLoading(true);
     try {
-      const res = await fetch('http://localhost:8000/api/mocktest/start', {
+      const res = await fetch('/api/mocktest/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ num_questions: numQuestions }),
@@ -189,7 +189,7 @@ export const MockTestPanel: React.FC = () => {
     if (!session) return;
     
     try {
-      await fetch(`http://localhost:8000/api/mocktest/${session.session_id}/answer`, {
+      await fetch(`/api/mocktest/${session.session_id}/answer`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -312,7 +312,7 @@ export const MockTestPanel: React.FC = () => {
       }
 
       // Final submit call
-      const res = await fetch(`http://localhost:8000/api/mocktest/${session.session_id}/submit-all`, {
+      const res = await fetch(`/api/mocktest/${session.session_id}/submit-all`, {
         method: 'POST',
       });
       if (res.ok) {

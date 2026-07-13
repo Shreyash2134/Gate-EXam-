@@ -51,7 +51,7 @@ export const ProfileSetup: React.FC<ProfileSetupProps> = ({ onProfileSaved, trig
 
     try {
       // Sync with backend API
-      await fetch('http://localhost:8000/api/profile', {
+      await fetch('/api/profile', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(profileData),
